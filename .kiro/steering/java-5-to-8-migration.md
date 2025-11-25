@@ -9,10 +9,26 @@ This steering document provides guidelines for migrating Java 5 style code to mo
 
 ## Core Principles
 
-1. Migrate incrementally - one pattern at a time
-2. Run tests after each change
-3. Preserve existing behavior exactly
-4. Prefer readability over cleverness
+1. Create a new migration branch before starting (e.g., `migration/java5-to-java8`)
+2. Migrate incrementally - one pattern at a time
+3. Run tests after each change
+4. Preserve existing behavior exactly
+5. Prefer readability over cleverness
+
+## Branch Strategy
+
+Always create a dedicated migration branch when migrating from one Java version to another:
+
+```bash
+# Create and switch to migration branch
+git checkout -b migration/java5-to-java8
+
+# After migration is complete and tested, merge to main
+git checkout main
+git merge migration/java5-to-java8
+```
+
+This allows for easy rollback if issues arise and keeps the main branch stable during migration.
 
 ## Migration Patterns
 
