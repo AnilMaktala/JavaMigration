@@ -3,14 +3,15 @@ package todo;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * File-based implementation of TodoRepository.
  */
 public class FileTodoRepository implements TodoRepository {
     
-    private FileStorage storage;
-    private TodoSerializer serializer;
+    private final FileStorage storage;
+    private final TodoSerializer serializer;
     private List<TodoItem> items;
     private int nextId;
     
@@ -21,7 +22,7 @@ public class FileTodoRepository implements TodoRepository {
     public FileTodoRepository(FileStorage storage) {
         this.storage = storage;
         this.serializer = new TodoSerializer();
-        this.items = new ArrayList<TodoItem>();
+        this.items = new ArrayList<>();
         this.nextId = 1;
         load();
     }
@@ -32,16 +33,13 @@ public class FileTodoRepository implements TodoRepository {
             items = serializer.deserialize(content);
             
             // Calculate next ID based on existing items
-            nextId = 1;
-            for (int i = 0; i < items.size(); i++) {
-                TodoItem item = items.get(i);
-                if (item.getId() >= nextId) {
-                    nextId = item.getId() + 1;
-                }
-            }
+            nextId = items.stream()
+                    .mapToInt(TodoItem::getId)
+                    .max()
+                    .orElse(0) + 1;
         } catch (IOException e) {
             System.err.println("Error: Could not read tasks file");
-            items = new ArrayList<TodoItem>();
+            items = new ArrayList<>();
             nextId = 1;
         }
     }
@@ -55,26 +53,25 @@ public class FileTodoRepository implements TodoRepository {
         }
     }
     
+    @Override
     public List<TodoItem> findAll() {
-        return new ArrayList<TodoItem>(items);
+        return new ArrayList<>(items);
     }
     
-    public TodoItem findById(int id) {
-        for (int i = 0; i < items.size(); i++) {
-            TodoItem item = items.get(i);
-            if (item.getId() == id) {
-                return item;
-            }
-        }
-        return null;
+    @Override
+    public Optional<TodoItem> findById(int id) {
+        return items.stream()
+                .filter(item -> item.getId() == id)
+                .findFirst();
     }
     
+    @Override
     public void save(TodoItem item) {
         // Check if item already exists
-        TodoItem existing = findById(item.getId());
-        if (existing != null) {
+        Optional<TodoItem> existing = findById(item.getId());
+        if (existing.isPresent()) {
             // Update existing item
-            int index = items.indexOf(existing);
+            int index = items.indexOf(existing.get());
             items.set(index, item);
         } else {
             // Add new item
@@ -86,30 +83,30 @@ public class FileTodoRepository implements TodoRepository {
         persist();
     }
     
+    @Override
     public boolean delete(int id) {
-        TodoItem item = findById(id);
-        if (item != null) {
-            items.remove(item);
+        Optional<TodoItem> item = findById(id);
+        if (item.isPresent()) {
+            items.remove(item.get());
             persist();
             return true;
         }
         return false;
     }
     
+    @Override
     public void saveAll(List<TodoItem> newItems) {
-        this.items = new ArrayList<TodoItem>(newItems);
+        this.items = new ArrayList<>(newItems);
         
         // Recalculate next ID
-        nextId = 1;
-        for (int i = 0; i < items.size(); i++) {
-            TodoItem item = items.get(i);
-            if (item.getId() >= nextId) {
-                nextId = item.getId() + 1;
-            }
-        }
+        nextId = items.stream()
+                .mapToInt(TodoItem::getId)
+                .max()
+                .orElse(0) + 1;
         persist();
     }
     
+    @Override
     public int getNextId() {
         return nextId++;
     }

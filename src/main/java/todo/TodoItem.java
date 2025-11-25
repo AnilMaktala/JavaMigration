@@ -1,5 +1,7 @@
 package todo;
 
+import java.util.Objects;
+
 /**
  * Domain model representing a single todo item.
  */
@@ -36,22 +38,22 @@ public class TodoItem {
         this.completed = completed;
     }
 
+    @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (obj == null || getClass() != obj.getClass()) return false;
         TodoItem other = (TodoItem) obj;
         return id == other.id && 
                completed == other.completed && 
-               (description == null ? other.description == null : description.equals(other.description));
+               Objects.equals(description, other.description);
     }
 
+    @Override
     public int hashCode() {
-        int result = id;
-        result = 31 * result + (description != null ? description.hashCode() : 0);
-        result = 31 * result + (completed ? 1 : 0);
-        return result;
+        return Objects.hash(id, description, completed);
     }
 
+    @Override
     public String toString() {
         return "TodoItem{id=" + id + ", description='" + description + "', completed=" + completed + "}";
     }

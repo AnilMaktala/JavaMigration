@@ -1,6 +1,7 @@
 package todo;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Repository interface for TodoItem data access.
@@ -16,9 +17,9 @@ public interface TodoRepository {
     /**
      * Find a todo item by its ID.
      * @param id the item ID
-     * @return the todo item, or null if not found
+     * @return an Optional containing the todo item, or empty if not found
      */
-    TodoItem findById(int id);
+    Optional<TodoItem> findById(int id);
     
     /**
      * Save a todo item (add or update).

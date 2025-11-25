@@ -35,7 +35,7 @@ public class TodoItemPropertyTest {
             String description = generateValidDescription();
             
             // Create a list and add a task
-            List<TodoItem> tasks = new ArrayList<TodoItem>();
+            List<TodoItem> tasks = new ArrayList<>();
             int initialSize = tasks.size();
             
             TodoItem newItem = new TodoItem(i + 1, description);
@@ -57,19 +57,19 @@ public class TodoItemPropertyTest {
      */
     @Test
     public void testUniqueIdentifiersAcrossMultipleAdditions() {
-        List<TodoItem> tasks = new ArrayList<TodoItem>();
-        List<Integer> usedIds = new ArrayList<Integer>();
+        List<TodoItem> tasks = new ArrayList<>();
+        List<Integer> usedIds = new ArrayList<>();
         
         for (int i = 0; i < NUM_ITERATIONS; i++) {
             String description = generateValidDescription();
             int newId = i + 1;
             
             // Verify ID is unique
-            assertFalse("ID should be unique", usedIds.contains(Integer.valueOf(newId)));
+            assertFalse("ID should be unique", usedIds.contains(newId));
             
             TodoItem newItem = new TodoItem(newId, description);
             tasks.add(newItem);
-            usedIds.add(Integer.valueOf(newId));
+            usedIds.add(newId);
             
             // Verify list size matches number of additions
             assertEquals("List size should match additions", i + 1, tasks.size());

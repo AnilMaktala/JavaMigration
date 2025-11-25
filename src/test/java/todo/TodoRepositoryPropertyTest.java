@@ -81,11 +81,10 @@ public class TodoRepositoryPropertyTest {
             
             // Create new repository to read from file
             FileTodoRepository freshRepo = new FileTodoRepository(storage);
-            TodoItem persistedItem = freshRepo.findById(id);
             
             // Verify persistence
-            assertNotNull("Item should be persisted", persistedItem);
-            assertTrue("Item should be marked complete", persistedItem.isCompleted());
+            assertTrue("Item should be persisted", freshRepo.findById(id).isPresent());
+            assertTrue("Item should be marked complete", freshRepo.findById(id).get().isCompleted());
         }
     }
     
@@ -116,7 +115,7 @@ public class TodoRepositoryPropertyTest {
             // Verify persistence
             assertEquals("Persisted list should have one less item", 
                         numItems - 1, persistedItems.size());
-            assertNull("Deleted item should not exist", freshRepo.findById(deleteId));
+            assertFalse("Deleted item should not exist", freshRepo.findById(deleteId).isPresent());
         }
     }
     

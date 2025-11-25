@@ -103,8 +103,8 @@ public class TodoServicePropertyTest {
             
             // Verify
             assertTrue("Mark complete should succeed", result);
-            TodoItem updated = service.getTask(added.getId());
-            assertTrue("Task should be marked complete", updated.isCompleted());
+            assertTrue("Task should exist", service.getTask(added.getId()).isPresent());
+            assertTrue("Task should be marked complete", service.getTask(added.getId()).get().isCompleted());
         }
     }
     
@@ -142,7 +142,7 @@ public class TodoServicePropertyTest {
             assertTrue("Delete should succeed", result);
             assertEquals("List size should decrease by one", 
                         initialSize - 1, service.getAllTasks().size());
-            assertNull("Deleted task should not exist", service.getTask(deleteId));
+            assertFalse("Deleted task should not exist", service.getTask(deleteId).isPresent());
         }
     }
     

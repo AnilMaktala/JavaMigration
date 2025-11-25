@@ -10,10 +10,63 @@ This steering document provides guidelines for migrating Java 5 style code to mo
 ## Core Principles
 
 1. Create a new migration branch before starting (e.g., `migration/java5-to-java8`)
-2. Migrate incrementally - one pattern at a time
-3. Run tests after each change
-4. Preserve existing behavior exactly
-5. Prefer readability over cleverness
+2. **Create an assessment document before making any code changes** (see Assessment Document section below)
+3. **Wait for user review and explicit permission before proceeding with code changes**
+4. Migrate incrementally - one pattern at a time
+5. Run tests after each change
+6. Preserve existing behavior exactly
+7. Prefer readability over cleverness
+
+## Assessment Document (Required Before Migration)
+
+Before making any code changes, create an assessment document at `.kiro/migration-assessment.md` that includes:
+
+### Required Sections
+
+1. **Summary**: Brief overview of the migration scope
+2. **Files to be Modified**: List all Java files that will be changed with a brief description of changes
+3. **Dependency Changes**: Any updates to `pom.xml` (compiler version, new dependencies, etc.)
+4. **Risk Assessment**: Categorize changes by risk level (Low/Medium/High)
+5. **Testing Impact**: Which tests may need updates
+6. **Rollback Plan**: How to revert if issues arise
+
+### Example Assessment Format
+
+```markdown
+# Migration Assessment: Java 5 to Java 8
+
+## Summary
+Migration of [X] files from Java 5 patterns to Java 8+ idioms.
+
+## Files to be Modified
+| File | Changes | Risk |
+|------|---------|------|
+| `src/main/java/todo/TodoService.java` | Streams, Optional | Medium |
+| `src/main/java/todo/FileStorage.java` | Try-with-resources, NIO | Low |
+
+## Dependency Changes
+- `pom.xml`: Update maven-compiler-plugin source/target from 1.5 to 1.8
+
+## Risk Assessment
+- **Low Risk**: Diamond operator, try-with-resources
+- **Medium Risk**: Stream conversions, Optional returns
+- **High Risk**: None identified
+
+## Testing Impact
+- Tests using null checks may need Optional assertions
+
+## Rollback Plan
+- Revert to previous commit on migration branch
+- Or merge main back if needed
+```
+
+### Workflow
+
+1. Analyze the codebase
+2. Generate the assessment document
+3. **Present the assessment to the user and ask for explicit permission to proceed**
+4. Only after user approval, begin making code changes
+5. Follow the incremental migration approach
 
 ## Branch Strategy
 

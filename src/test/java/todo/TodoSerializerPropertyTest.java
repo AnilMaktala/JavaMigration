@@ -64,7 +64,7 @@ public class TodoSerializerPropertyTest {
      */
     @Test
     public void testEmptyListRoundTrip() {
-        List<TodoItem> emptyList = new ArrayList<TodoItem>();
+        List<TodoItem> emptyList = new ArrayList<>();
         
         String serialized = serializer.serialize(emptyList);
         List<TodoItem> deserialized = serializer.deserialize(serialized);
@@ -78,7 +78,7 @@ public class TodoSerializerPropertyTest {
     @Test
     public void testSingleItemRoundTrip() {
         for (int i = 0; i < NUM_ITERATIONS; i++) {
-            List<TodoItem> singleItemList = new ArrayList<TodoItem>();
+            List<TodoItem> singleItemList = new ArrayList<>();
             singleItemList.add(generateRandomTodoItem(i + 1));
             
             String serialized = serializer.serialize(singleItemList);
@@ -95,7 +95,7 @@ public class TodoSerializerPropertyTest {
      */
     @Test
     public void testSpecialCharactersRoundTrip() {
-        List<TodoItem> items = new ArrayList<TodoItem>();
+        List<TodoItem> items = new ArrayList<>();
         items.add(new TodoItem(1, "Task with pipe | character", false));
         items.add(new TodoItem(2, "Task with backslash \\ character", true));
         items.add(new TodoItem(3, "Task with both \\| characters", false));
@@ -111,7 +111,7 @@ public class TodoSerializerPropertyTest {
     
     private List<TodoItem> generateRandomTodoList() {
         int size = random.nextInt(10); // 0-9 items
-        List<TodoItem> items = new ArrayList<TodoItem>();
+        List<TodoItem> items = new ArrayList<>();
         
         for (int i = 0; i < size; i++) {
             items.add(generateRandomTodoItem(i + 1));

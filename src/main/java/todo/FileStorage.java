@@ -1,11 +1,10 @@
 package todo;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 /**
  * File-based storage for persisting todo data.
@@ -13,14 +12,14 @@ import java.io.IOException;
 public class FileStorage {
     
     private static final String DEFAULT_FILE_PATH = "todos.txt";
-    private String filePath;
+    private final Path path;
     
     public FileStorage() {
-        this.filePath = DEFAULT_FILE_PATH;
+        this.path = Paths.get(DEFAULT_FILE_PATH);
     }
     
     public FileStorage(String filePath) {
-        this.filePath = filePath;
+        this.path = Paths.get(filePath);
     }
     
     /**
@@ -29,19 +28,7 @@ public class FileStorage {
      * @throws IOException if writing fails
      */
     public void write(String content) throws IOException {
-        BufferedWriter writer = null;
-        try {
-            writer = new BufferedWriter(new FileWriter(filePath));
-            writer.write(content);
-        } finally {
-            if (writer != null) {
-                try {
-                    writer.close();
-                } catch (IOException e) {
-                    // Ignore close exception
-                }
-            }
-        }
+        Files.write(path, content.getBytes(StandardCharsets.UTF_8));
     }
     
     /**
@@ -53,31 +40,7 @@ public class FileStorage {
         if (!exists()) {
             return "";
         }
-        
-        BufferedReader reader = null;
-        try {
-            reader = new BufferedReader(new FileReader(filePath));
-            StringBuilder content = new StringBuilder();
-            String line;
-            boolean firstLine = true;
-            
-            while ((line = reader.readLine()) != null) {
-                if (!firstLine) {
-                    content.append("\n");
-                }
-                content.append(line);
-                firstLine = false;
-            }
-            return content.toString();
-        } finally {
-            if (reader != null) {
-                try {
-                    reader.close();
-                } catch (IOException e) {
-                    // Ignore close exception
-                }
-            }
-        }
+        return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
     }
     
     /**
@@ -85,8 +48,7 @@ public class FileStorage {
      * @return true if the file exists, false otherwise
      */
     public boolean exists() {
-        File file = new File(filePath);
-        return file.exists();
+        return Files.exists(path);
     }
     
     /**
@@ -94,8 +56,11 @@ public class FileStorage {
      * @return true if deletion was successful, false otherwise
      */
     public boolean delete() {
-        File file = new File(filePath);
-        return file.delete();
+        try {
+            return Files.deleteIfExists(path);
+        } catch (IOException e) {
+            return false;
+        }
     }
     
     /**
@@ -103,6 +68,6 @@ public class FileStorage {
      * @return the file path
      */
     public String getFilePath() {
-        return filePath;
+        return path.toString();
     }
 }

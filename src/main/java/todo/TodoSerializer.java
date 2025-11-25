@@ -23,12 +23,13 @@ public class TodoSerializer {
         }
         
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < items.size(); i++) {
-            TodoItem item = items.get(i);
-            sb.append(serializeItem(item));
-            if (i < items.size() - 1) {
+        boolean first = true;
+        for (TodoItem item : items) {
+            if (!first) {
                 sb.append(LINE_SEPARATOR);
             }
+            sb.append(serializeItem(item));
+            first = false;
         }
         return sb.toString();
     }
@@ -39,17 +40,16 @@ public class TodoSerializer {
      * @return the list of TodoItems
      */
     public List<TodoItem> deserialize(String content) {
-        List<TodoItem> items = new ArrayList<TodoItem>();
+        List<TodoItem> items = new ArrayList<>();
         
-        if (content == null || content.trim().length() == 0) {
+        if (content == null || content.trim().isEmpty()) {
             return items;
         }
         
-        String[] lines = content.split(LINE_SEPARATOR);
-        for (int i = 0; i < lines.length; i++) {
-            String line = lines[i].trim();
-            if (line.length() > 0) {
-                TodoItem item = deserializeItem(line);
+        for (String line : content.split(LINE_SEPARATOR)) {
+            String trimmed = line.trim();
+            if (!trimmed.isEmpty()) {
+                TodoItem item = deserializeItem(trimmed);
                 if (item != null) {
                     items.add(item);
                 }
@@ -78,7 +78,7 @@ public class TodoSerializer {
      * @return the TodoItem, or null if parsing fails
      */
     public TodoItem deserializeItem(String line) {
-        if (line == null || line.trim().length() == 0) {
+        if (line == null || line.trim().isEmpty()) {
             return null;
         }
         
@@ -114,7 +114,7 @@ public class TodoSerializer {
     }
     
     private String[] splitByDelimiter(String line) {
-        List<String> parts = new ArrayList<String>();
+        List<String> parts = new ArrayList<>();
         StringBuilder current = new StringBuilder();
         boolean escaped = false;
         

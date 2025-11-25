@@ -1,13 +1,14 @@
 package todo;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Business logic service for managing todo items.
  */
 public class TodoService {
     
-    private TodoRepository repository;
+    private final TodoRepository repository;
     
     public TodoService(TodoRepository repository) {
         this.repository = repository;
@@ -43,11 +44,12 @@ public class TodoService {
      * @return true if successful, false if task not found
      */
     public boolean markComplete(int id) {
-        TodoItem item = repository.findById(id);
-        if (item == null) {
+        Optional<TodoItem> itemOpt = repository.findById(id);
+        if (!itemOpt.isPresent()) {
             return false;
         }
         
+        TodoItem item = itemOpt.get();
         item.setCompleted(true);
         repository.save(item);
         return true;
@@ -71,15 +73,15 @@ public class TodoService {
         if (description == null) {
             return false;
         }
-        return description.trim().length() > 0;
+        return !description.trim().isEmpty();
     }
     
     /**
      * Get a task by ID.
      * @param id the task ID
-     * @return the task, or null if not found
+     * @return an Optional containing the task, or empty if not found
      */
-    public TodoItem getTask(int id) {
+    public Optional<TodoItem> getTask(int id) {
         return repository.findById(id);
     }
 }

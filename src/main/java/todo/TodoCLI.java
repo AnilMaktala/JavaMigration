@@ -37,7 +37,7 @@ public class TodoCLI {
             out.print("\n> ");
             if (scanner.hasNextLine()) {
                 String input = scanner.nextLine().trim();
-                if (input.length() > 0) {
+                if (!input.isEmpty()) {
                     handleCommand(input);
                 }
             } else {
@@ -95,7 +95,7 @@ public class TodoCLI {
     }
     
     private String handleAdd(String description) {
-        if (description.trim().length() == 0) {
+        if (description.trim().isEmpty()) {
             out.println("Error: Task description cannot be empty");
             return "error";
         }
@@ -119,8 +119,8 @@ public class TodoCLI {
         }
         
         out.println("\nTasks:");
-        for (int i = 0; i < tasks.size(); i++) {
-            out.println("  " + formatTask(tasks.get(i)));
+        for (TodoItem task : tasks) {
+            out.println("  " + formatTask(task));
         }
         return "listed";
     }
@@ -135,8 +135,8 @@ public class TodoCLI {
         }
         
         if (service.markComplete(id)) {
-            TodoItem item = service.getTask(id);
-            out.println("Completed: " + formatTask(item));
+            service.getTask(id).ifPresent(item -> 
+                out.println("Completed: " + formatTask(item)));
             return "completed";
         } else {
             out.println("Error: Task not found");
