@@ -28,7 +28,7 @@ public class FileStorage {
      * @throws IOException if writing fails
      */
     public void write(String content) throws IOException {
-        Files.write(path, content.getBytes(StandardCharsets.UTF_8));
+        Files.writeString(path, content, StandardCharsets.UTF_8);
     }
     
     /**
@@ -40,7 +40,7 @@ public class FileStorage {
         if (!exists()) {
             return "";
         }
-        return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+        return Files.readString(path, StandardCharsets.UTF_8);
     }
     
     /**

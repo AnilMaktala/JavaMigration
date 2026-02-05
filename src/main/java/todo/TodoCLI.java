@@ -95,7 +95,7 @@ public class TodoCLI {
     }
     
     private String handleAdd(String description) {
-        if (description.trim().isEmpty()) {
+        if (description.isBlank()) {
             out.println("Error: Task description cannot be empty");
             return "error";
         }

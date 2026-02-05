@@ -42,7 +42,7 @@ public class TodoSerializer {
     public List<TodoItem> deserialize(String content) {
         List<TodoItem> items = new ArrayList<>();
         
-        if (content == null || content.trim().isEmpty()) {
+        if (content == null || content.isBlank()) {
             return items;
         }
         
@@ -78,7 +78,7 @@ public class TodoSerializer {
      * @return the TodoItem, or null if parsing fails
      */
     public TodoItem deserializeItem(String line) {
-        if (line == null || line.trim().isEmpty()) {
+        if (line == null || line.isBlank()) {
             return null;
         }
         

@@ -45,7 +45,7 @@ public class TodoService {
      */
     public boolean markComplete(int id) {
         Optional<TodoItem> itemOpt = repository.findById(id);
-        if (!itemOpt.isPresent()) {
+        if (itemOpt.isEmpty()) {
             return false;
         }
         
@@ -70,10 +70,7 @@ public class TodoService {
      * @return true if valid, false otherwise
      */
     public boolean isValidDescription(String description) {
-        if (description == null) {
-            return false;
-        }
-        return !description.trim().isEmpty();
+        return description != null && !description.isBlank();
     }
     
     /**

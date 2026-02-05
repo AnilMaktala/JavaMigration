@@ -1,114 +1,98 @@
-# Migration Assessment: Java 5 to Java 8
+# Migration Assessment: Java 8 to Java 11
 
 ## Summary
-Migration of 8 main source files and 6 test files from Java 5 patterns to Java 8+ idioms. The pom.xml already has Java 8 compiler settings, so the focus is on modernizing the code patterns.
+Migration of the Todo application from Java 8 to Java 11. The codebase already uses modern Java 8 idioms (streams, Optional, NIO Files API), so this migration focuses on:
+1. Updating compiler/runtime version to Java 11
+2. Applying Java 9-11 language enhancements where beneficial
+3. Updating dependencies for Java 11 compatibility
+
+## Current State
+- Compiler source/target: 1.8
+- Already uses: Streams, Optional, NIO Files API, Lambda expressions, Method references
+- Test framework: JUnit 4.13.2 with junit-quickcheck 0.9.1
 
 ## Files to be Modified
 
 | File | Changes | Risk |
 |------|---------|------|
-| `src/main/java/todo/FileStorage.java` | Try-with-resources, NIO Files API | Low |
-| `src/main/java/todo/FileTodoRepository.java` | Diamond operator, Streams, Optional | Medium |
-| `src/main/java/todo/TodoService.java` | Optional returns, Streams | Medium |
-| `src/main/java/todo/TodoRepository.java` | Optional return types in interface | Medium |
-| `src/main/java/todo/TodoSerializer.java` | Diamond operator, Streams, String.join | Medium |
-| `src/main/java/todo/TodoCLI.java` | Diamond operator, enhanced for-each | Low |
-| `src/main/java/todo/TodoItem.java` | Objects.equals/hash, @Override annotations | Low |
-| `src/main/java/todo/Main.java` | No changes needed | None |
+| `pom.xml` | Update compiler source/target to 11, update plugin versions | Low |
+| `src/main/java/todo/TodoService.java` | Use `Optional.isEmpty()` instead of `!isPresent()` | Low |
+| `src/main/java/todo/TodoSerializer.java` | Use `String.isBlank()` instead of `trim().isEmpty()`, use `var` for local variables | Low |
+| `src/main/java/todo/TodoCLI.java` | Use `String.isBlank()` | Low |
+| `src/main/java/todo/FileStorage.java` | Use `Files.readString()`/`Files.writeString()` (Java 11) | Low |
 
-### Test Files (may need updates for Optional handling)
-| File | Changes | Risk |
-|------|---------|------|
-| `src/test/java/todo/TodoServicePropertyTest.java` | Optional assertions | Low |
-| `src/test/java/todo/TodoRepositoryPropertyTest.java` | Optional assertions | Low |
-| `src/test/java/todo/TodoSerializerPropertyTest.java` | Diamond operator | Low |
-| `src/test/java/todo/TodoItemPropertyTest.java` | Diamond operator | Low |
-| `src/test/java/todo/TodoCLIPropertyTest.java` | No changes needed | None |
-| `src/test/java/todo/FileStorageTest.java` | No changes needed | None |
+## Java 11 Enhancements to Apply
+
+### 1. String API Improvements (Java 11)
+- `String.isBlank()` - replaces `str.trim().isEmpty()`
+- `String.strip()` - Unicode-aware trim
+- `String.lines()` - split string into stream of lines
+
+### 2. Optional Improvements (Java 11)
+- `Optional.isEmpty()` - cleaner than `!isPresent()`
+
+### 3. Files API Improvements (Java 11)
+- `Files.readString(Path)` - simpler file reading
+- `Files.writeString(Path, String)` - simpler file writing
+
+### 4. Local Variable Type Inference (Java 10)
+- `var` keyword for local variables with initializers
+
+### 5. Collection Factory Methods (Java 9)
+- `List.of()`, `Set.of()`, `Map.of()` for immutable collections
 
 ## Dependency Changes
-- `pom.xml`: Already configured for Java 1.8 - no changes needed
 
-## Detailed Changes by File
+### pom.xml Updates
+```xml
+<!-- Update compiler version -->
+<maven.compiler.source>11</maven.compiler.source>
+<maven.compiler.target>11</maven.compiler.target>
 
-### FileStorage.java
-- Replace try-finally with try-with-resources for BufferedReader/BufferedWriter
-- Use NIO Files API (Files.readAllBytes, Files.write) for simpler I/O
-- Use StandardCharsets.UTF_8
+<!-- Or use release flag (preferred for Java 9+) -->
+<maven.compiler.release>11</maven.compiler.release>
 
-### FileTodoRepository.java
-- Diamond operator: `new ArrayList<TodoItem>()` → `new ArrayList<>()`
-- Stream for finding max ID: indexed loop → `items.stream().mapToInt().max()`
-- Stream for findById: indexed loop → `items.stream().filter().findFirst()`
-- Return Optional from findById
+<!-- Update maven-compiler-plugin -->
+<version>3.11.0</version>
+```
 
-### TodoService.java
-- Return Optional from getTask() and findById() calls
-- Use Optional.map() for null-safe operations
-- Use String.isEmpty() instead of length() > 0
-
-### TodoRepository.java (Interface)
-- Change `TodoItem findById(int id)` to `Optional<TodoItem> findById(int id)`
-
-### TodoSerializer.java
-- Diamond operator for ArrayList
-- Stream for serialize: StringBuilder loop → Collectors.joining
-- Stream for deserialize: indexed loop → Arrays.stream().filter().map()
-
-### TodoCLI.java
-- Diamond operator (if any)
-- Enhanced for-each for list iteration
-- Handle Optional returns from service
-
-### TodoItem.java
-- Add @Override annotations to equals, hashCode, toString
-- Use Objects.equals() and Objects.hash() for cleaner implementation
+### Dependencies Status
+- JUnit 4.13.2: Compatible with Java 11 ✓
+- junit-quickcheck 0.9.1: Compatible with Java 11 ✓
 
 ## Risk Assessment
 
 ### Low Risk
-- Diamond operator changes (purely syntactic)
-- Try-with-resources (same behavior, cleaner code)
-- @Override annotations (compile-time only)
-- NIO Files API (well-tested replacement)
+- Compiler version update (straightforward)
+- `String.isBlank()` replacement (same semantics for ASCII)
+- `Optional.isEmpty()` (exact inverse of `isPresent()`)
+- `Files.readString()`/`writeString()` (same behavior, cleaner API)
+- `var` keyword (no runtime change, just syntax)
 
 ### Medium Risk
-- Stream conversions (must preserve iteration order and behavior)
-- Optional return types (requires updates to callers)
-- Interface changes (TodoRepository.findById)
+- None identified
 
 ### High Risk
 - None identified
 
 ## Testing Impact
-
-1. **TodoServicePropertyTest.java**: Tests using `assertNull()` for `getTask()` will need to use `assertFalse(optional.isPresent())` or `assertTrue(optional.isEmpty())`
-
-2. **TodoRepositoryPropertyTest.java**: Tests using `findById()` will need Optional handling
-
-3. **Other tests**: Primarily need diamond operator updates for consistency
+- All existing tests should pass without modification
+- No API changes that affect test assertions
+- Property-based tests will continue to work
 
 ## Rollback Plan
+1. Revert pom.xml compiler settings to 1.8
+2. Revert any Java 11 API usage (isBlank, isEmpty, readString, etc.)
+3. All changes are backward-compatible patterns, easy to revert
 
-1. Create migration branch before starting: `git checkout -b migration/java5-to-java8`
-2. Commit after each logical change group
-3. If issues arise:
-   - Revert specific commits if isolated
-   - Or `git checkout main` to abandon migration branch entirely
-4. Run full test suite after each change to catch regressions early
+## Migration Checklist
+- [x] Create migration branch (`migration/java8-to-java11`)
+- [x] Update pom.xml compiler version to 11 (using `release` flag)
+- [x] Update maven-compiler-plugin version to 3.11.0
+- [x] Replace `!optional.isPresent()` with `optional.isEmpty()`
+- [x] Replace `str.trim().isEmpty()` with `str.isBlank()`
+- [x] Update FileStorage to use `Files.readString()`/`writeString()`
+- [x] Run full test suite - **All tests passing**
 
-## Migration Order (Recommended)
-
-1. **Phase 1 - Low Risk**: Diamond operator, @Override annotations
-2. **Phase 2 - Low Risk**: Try-with-resources in FileStorage
-3. **Phase 3 - Medium Risk**: NIO Files API in FileStorage
-4. **Phase 4 - Medium Risk**: Streams in TodoSerializer
-5. **Phase 5 - Medium Risk**: Optional in TodoRepository interface + FileTodoRepository
-6. **Phase 6 - Medium Risk**: Update TodoService and TodoCLI for Optional
-7. **Phase 7**: Update tests for Optional assertions
-8. **Final**: Run full test suite, verify all functionality
-
-## Estimated Effort
-- Code changes: ~1-2 hours
-- Testing and verification: ~30 minutes
-- Total: ~2 hours
+## Migration Complete
+Completed on: November 25, 2025
